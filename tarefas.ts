@@ -10,7 +10,7 @@ function adicionar(titulo: string) {
 }
 adicionar("Estudar TypeScript")
 adicionar("Fazer exercicio")
-function concluir(id:1) {
+function concluir(id:number) {
     for(const t of tarefas) {
         if(t.id ===id) {
             t.concluida = true;
@@ -18,4 +18,13 @@ function concluir(id:1) {
     }
 }
 concluir(1);
-console.log(tarefas);
+function listar() {
+    for(const t of tarefas) {
+        if (t.concluida) {
+            console.log(t.id + " - "+ t.titulo + " [X]");
+        } else {
+            console.log(t.id + " - "+ t.titulo + " [ ]");
+        }
+    }
+}
+listar();

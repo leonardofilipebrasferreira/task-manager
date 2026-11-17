@@ -1,5 +1,5 @@
 import express from "express";
-import { adicionar, concluir, listar } from "./tarefas.js";
+import { adicionar, apagar, concluir, listar } from "./tarefas.js";
 
 const app = express();
 app.use(express.json());
@@ -20,6 +20,11 @@ app.post("/tarefas", (req, res) => {
 
 app.patch("/tarefas/:id/concluir", (req, res) => {
   concluir(Number(req.params.id));
+  res.json(listar());
+});
+
+app.delete("/tarefas/:id", (req, res) => {
+  apagar(Number(req.params.id));
   res.json(listar());
 });
 

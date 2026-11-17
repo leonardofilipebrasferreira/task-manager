@@ -29,6 +29,11 @@ export default function App() {
     setTarefas(await resposta.json());
   }
 
+  async function apagar(id: number) {
+    const resposta = await fetch(`/tarefas/${id}`, { method: "DELETE" });
+    setTarefas(await resposta.json());
+  }
+
   const porFazer = tarefas.filter((t) => !t.concluida).length;
 
   return (
@@ -63,6 +68,13 @@ export default function App() {
                 {t.concluida ? "✓" : ""}
               </button>
               <span>{t.titulo}</span>
+              <button
+                className="apagar"
+                onClick={() => apagar(t.id)}
+                aria-label={`Apagar ${t.titulo}`}
+              >
+                ×
+              </button>
             </li>
           ))}
         </ul>

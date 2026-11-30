@@ -8,6 +8,7 @@ export default function App() {
   const [titulo, setTitulo] = useState("");
   const [categoria, setCategoria] = useState(CATEGORIAS[0]);
   const [filtro, setFiltro] = useState("Todas");
+  const [data, setData] = useState("");
 
   useEffect(() => {
     fetch("/tarefas")
@@ -21,10 +22,11 @@ export default function App() {
     const resposta = await fetch("/tarefas", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ titulo, categoria }),
+      body: JSON.stringify({ titulo, categoria, data }),
     });
     setTarefas(await resposta.json());
     setTitulo("");
+    setData("");
   }
 
   async function alternar(id: number) {
@@ -53,6 +55,12 @@ export default function App() {
           onChange={(e) => setTitulo(e.target.value)}
           placeholder="Nova tarefa"
           aria-label="Nova tarefa"
+        />
+        <input
+          type="date"
+          value={data}
+          onChange={(e) => setData(e.target.value)}
+          aria-label="Data"
         />
         <select
           value={categoria}
@@ -94,6 +102,11 @@ export default function App() {
                 {t.concluida ? "✓" : ""}
               </button>
               <span>{t.titulo}</span>
+              {t.data && (
+                <time className={`data ${estadoData(t.data)}`} dateTime={t.data}>
+                  {textoData(t.data)}
+                </time>
+              )}
               <small className="etiqueta" data-categoria={t.categoria}>
                 {t.categoria}
               </small>
@@ -110,4 +123,26 @@ export default function App() {
       )}
     </main>
   );
+}
+
+// "2026-12-07" -> quantos dias faltam a partir de hoje (0 = hoje, -1 = ontem)
+function diasAte(data: string): number {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const dia = new Date(data + "T00:00:00");
+  return Math.round((dia.getTime() - hoje.getTime()) / 86_400_000);
+}
+
+function textoData(data: string): string {
+  const dias = diasAte(data);
+  if (dias === 0) return "Hoje";
+  if (dias === 1) return "Amanhã";
+  return new Date(data + "T00:00:00").toLocaleDateString("pt-PT", { day: "numeric", month: "short" });
+}
+
+function estadoData(data: string): string {
+  const dias = diasAte(data);
+  if (dias < 0) return "atrasada";
+  if (dias <= 1) return "proxima";
+  return "";
 }

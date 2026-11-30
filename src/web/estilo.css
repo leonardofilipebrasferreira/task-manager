@@ -35,12 +35,16 @@ h1 {
 
 .nova {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 24px;
 }
 
+.nova input:not([type="date"]) {
+  flex: 1 1 100%;
+}
+
 .nova input {
-  flex: 1;
   padding: 14px 18px;
   border: 1px solid var(--linha);
   border-radius: 14px;
@@ -146,7 +150,14 @@ h1 {
   opacity: 1;
 }
 
+.nova input[type="date"] {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
 .nova select {
+  flex: 1;
   padding: 0 14px;
   border: 1px solid var(--linha);
   border-radius: 14px;
@@ -198,4 +209,25 @@ h1 {
 
 .feita .etiqueta {
   opacity: 0.5;
+}
+
+.data {
+  font-size: 13px;
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+.data.proxima {
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.data.atrasada {
+  color: #d70015;
+  font-weight: 600;
+}
+
+.feita .data {
+  color: var(--suave);
+  font-weight: 400;
 }

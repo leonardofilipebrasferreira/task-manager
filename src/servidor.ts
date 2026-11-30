@@ -20,7 +20,12 @@ app.post("/tarefas", (req, res) => {
     res.status(400).json({ erro: "Categoria inválida." });
     return;
   }
-  adicionar(titulo.trim(), categoria);
+  const data = req.body?.data || null;
+  if (data !== null && (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data))) {
+    res.status(400).json({ erro: "Data inválida." });
+    return;
+  }
+  adicionar(titulo.trim(), categoria, data);
   res.status(201).json(listar());
 });
 

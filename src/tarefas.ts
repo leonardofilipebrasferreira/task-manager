@@ -4,10 +4,11 @@ export type Tarefa = {
   id: number;
   titulo: string;
   concluida: boolean;
+  categoria: string;
 };
 
-export function adicionar(titulo: string) {
-  inserir(titulo);
+export function adicionar(titulo: string, categoria = "Pessoal") {
+  inserir(titulo, categoria);
 }
 
 export function alternar(id: number) {

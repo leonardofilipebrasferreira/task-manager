@@ -1,5 +1,6 @@
 import express from "express";
 import { adicionar, alternar, apagar, listar } from "./tarefas.js";
+import { categoriaValida } from "./categorias.js";
 
 const app = express();
 app.use(express.json());
@@ -14,7 +15,12 @@ app.post("/tarefas", (req, res) => {
     res.status(400).json({ erro: "O título é obrigatório." });
     return;
   }
-  adicionar(titulo.trim());
+  const categoria = req.body?.categoria ?? "Pessoal";
+  if (typeof categoria !== "string" || !categoriaValida(categoria)) {
+    res.status(400).json({ erro: "Categoria inválida." });
+    return;
+  }
+  adicionar(titulo.trim(), categoria);
   res.status(201).json(listar());
 });
 

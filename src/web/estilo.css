@@ -120,7 +120,6 @@ h1 {
 .feita .circulo {
   border-color: var(--destaque);
   background: var(--destaque);
-  cursor: default;
 }
 
 .vazio {
@@ -130,7 +129,6 @@ h1 {
 }
 
 .apagar {
-  margin-left: auto;
   padding: 4px 8px;
   border: none;
   border-radius: 8px;
@@ -146,4 +144,58 @@ h1 {
   background: #fdecea;
   color: #d70015;
   opacity: 1;
+}
+
+.nova select {
+  padding: 0 14px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--cartao);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filtros button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--linha);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.filtros button.ativo {
+  background: var(--texto);
+  color: white;
+}
+
+.etiqueta {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cor);
+  background: color-mix(in srgb, var(--cor) 14%, white);
+  --cor: #8e8e93;
+}
+
+.etiqueta[data-categoria="Pessoal"] { --cor: #af52de; }
+.etiqueta[data-categoria="Trabalho"] { --cor: #0071e3; }
+.etiqueta[data-categoria="Ginásio"] { --cor: #ff9500; }
+.etiqueta[data-categoria="Alimentação"] { --cor: #248a3d; }
+.etiqueta[data-categoria="Saúde"] { --cor: #ff3b30; }
+
+.feita .etiqueta {
+  opacity: 0.5;
 }

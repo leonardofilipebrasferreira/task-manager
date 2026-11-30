@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Tarefa } from "../tarefas.js";
+import { CATEGORIAS } from "../categorias.js";
 
 export default function App() {
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
   const [titulo, setTitulo] = useState("");
+  const [categoria, setCategoria] = useState(CATEGORIAS[0]);
+  const [filtro, setFiltro] = useState("Todas");
 
   useEffect(() => {
     fetch("/tarefas")
@@ -18,7 +21,7 @@ export default function App() {
     const resposta = await fetch("/tarefas", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ titulo }),
+      body: JSON.stringify({ titulo, categoria }),
     });
     setTarefas(await resposta.json());
     setTitulo("");
@@ -34,7 +37,8 @@ export default function App() {
     setTarefas(await resposta.json());
   }
 
-  const porFazer = tarefas.filter((t) => !t.concluida).length;
+  const visiveis = filtro === "Todas" ? tarefas : tarefas.filter((t) => t.categoria === filtro);
+  const porFazer = visiveis.filter((t) => !t.concluida).length;
 
   return (
     <main className="pagina">
@@ -50,14 +54,37 @@ export default function App() {
           placeholder="Nova tarefa"
           aria-label="Nova tarefa"
         />
+        <select
+          value={categoria}
+          onChange={(e) => setCategoria(e.target.value)}
+          aria-label="Categoria"
+        >
+          {CATEGORIAS.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
         <button type="submit">Adicionar</button>
       </form>
 
-      {tarefas.length === 0 ? (
-        <p className="vazio">Ainda não há tarefas.</p>
+      <nav className="filtros" aria-label="Filtrar por categoria">
+        {["Todas", ...CATEGORIAS].map((c) => (
+          <button
+            key={c}
+            className={filtro === c ? "ativo" : ""}
+            onClick={() => setFiltro(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </nav>
+
+      {visiveis.length === 0 ? (
+        <p className="vazio">
+          {filtro === "Todas" ? "Ainda não há tarefas." : `Não há tarefas em ${filtro}.`}
+        </p>
       ) : (
         <ul className="lista">
-          {tarefas.map((t) => (
+          {visiveis.map((t) => (
             <li key={t.id} className={t.concluida ? "feita" : ""}>
               <button
                 className="circulo"
@@ -67,6 +94,9 @@ export default function App() {
                 {t.concluida ? "✓" : ""}
               </button>
               <span>{t.titulo}</span>
+              <small className="etiqueta" data-categoria={t.categoria}>
+                {t.categoria}
+              </small>
               <button
                 className="apagar"
                 onClick={() => apagar(t.id)}

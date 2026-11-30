@@ -1,4 +1,4 @@
-import { inserir, lerTodas, marcarConcluida, remover } from "./armazenamento.js";
+import { alternarConcluida, inserir, lerTodas, remover } from "./armazenamento.js";
 
 export type Tarefa = {
   id: number;
@@ -10,8 +10,8 @@ export function adicionar(titulo: string) {
   inserir(titulo);
 }
 
-export function concluir(id: number) {
-  marcarConcluida(id);
+export function alternar(id: number) {
+  alternarConcluida(id);
 }
 
 export function apagar(id: number) {

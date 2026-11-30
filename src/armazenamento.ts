@@ -24,8 +24,8 @@ export function inserir(titulo: string) {
   db.prepare("INSERT INTO tarefas (titulo) VALUES (?)").run(titulo);
 }
 
-export function marcarConcluida(id: number) {
-  db.prepare("UPDATE tarefas SET concluida = 1 WHERE id = ?").run(id);
+export function alternarConcluida(id: number) {
+  db.prepare("UPDATE tarefas SET concluida = 1 - concluida WHERE id = ?").run(id);
 }
 
 export function remover(id: number) {

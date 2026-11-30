@@ -24,8 +24,8 @@ export default function App() {
     setTitulo("");
   }
 
-  async function concluir(id: number) {
-    const resposta = await fetch(`/tarefas/${id}/concluir`, { method: "PATCH" });
+  async function alternar(id: number) {
+    const resposta = await fetch(`/tarefas/${id}/alternar`, { method: "PATCH" });
     setTarefas(await resposta.json());
   }
 
@@ -61,9 +61,8 @@ export default function App() {
             <li key={t.id} className={t.concluida ? "feita" : ""}>
               <button
                 className="circulo"
-                onClick={() => concluir(t.id)}
-                disabled={t.concluida}
-                aria-label={`Concluir ${t.titulo}`}
+                onClick={() => alternar(t.id)}
+                aria-label={`${t.concluida ? "Desmarcar" : "Concluir"} ${t.titulo}`}
               >
                 {t.concluida ? "✓" : ""}
               </button>

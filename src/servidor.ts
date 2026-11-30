@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from "express";
 import { adicionar, alternar, apagar, listar } from "./tarefas.js";
 import { categoriaValida } from "./categorias.js";
 import { criarSessao, entrar, quemEsta, registar, sair } from "./contas.js";
+import { palavraPasseForte } from "./palavraPasse.js";
 
 const app = express();
 app.use(express.json());
@@ -34,8 +35,8 @@ function validarDados(req: Request, res: Response): { email: string; palavraPass
     res.status(400).json({ erro: "Escreve um email válido." });
     return null;
   }
-  if (typeof palavraPasse !== "string" || palavraPasse.length < 8) {
-    res.status(400).json({ erro: "A palavra-passe tem de ter pelo menos 8 caracteres." });
+  if (typeof palavraPasse !== "string" || palavraPasse === "") {
+    res.status(400).json({ erro: "Escreve a palavra-passe." });
     return null;
   }
   return { email, palavraPasse };
@@ -44,6 +45,11 @@ function validarDados(req: Request, res: Response): { email: string; palavraPass
 app.post("/contas/registar", (req, res) => {
   const dados = validarDados(req, res);
   if (!dados) return;
+  // As regras só se confirmam ao criar conta (ao entrar, basta estar certa).
+  if (!palavraPasseForte(dados.palavraPasse)) {
+    res.status(400).json({ erro: "A palavra-passe não cumpre todas as regras." });
+    return;
+  }
   const resultado = registar(dados.email, dados.palavraPasse);
   if (resultado === "email-repetido") {
     res.status(409).json({ erro: "Este email já está registado." });

@@ -308,9 +308,18 @@ h1 {
   cursor: default;
 }
 
-.ajuda {
-  margin-top: -8px;
+.regras {
+  margin: -6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
   color: var(--suave);
+}
+
+.regras li.cumpre {
+  color: #248a3d;
 }
 
 .erro {

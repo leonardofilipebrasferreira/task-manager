@@ -2,19 +2,40 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Tarefa } from "../tarefas.js";
 import { CATEGORIAS } from "../categorias.js";
+import Entrar from "./Entrar.js";
+
+type Utilizador = { id: number; email: string };
 
 export default function App() {
+  // undefined = ainda a verificar; null = sem sessão; objeto = com sessão
+  const [utilizador, setUtilizador] = useState<Utilizador | null | undefined>(undefined);
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
   const [titulo, setTitulo] = useState("");
   const [categoria, setCategoria] = useState(CATEGORIAS[0]);
   const [filtro, setFiltro] = useState("Todas");
   const [data, setData] = useState("");
 
+  // Ao abrir a página: já há sessão iniciada?
   useEffect(() => {
+    fetch("/contas/eu")
+      .then((resposta) => (resposta.ok ? resposta.json() : null))
+      .then(setUtilizador);
+  }, []);
+
+  // Quando há utilizador, vai buscar as tarefas dele.
+  useEffect(() => {
+    if (!utilizador) return;
     fetch("/tarefas")
       .then((resposta) => resposta.json())
       .then(setTarefas);
-  }, []);
+  }, [utilizador]);
+
+  async function terminarSessao() {
+    await fetch("/contas/sair", { method: "POST" });
+    setUtilizador(null);
+    setTarefas([]);
+    setFiltro("Todas");
+  }
 
   async function adicionar(evento: FormEvent) {
     evento.preventDefault();
@@ -39,11 +60,18 @@ export default function App() {
     setTarefas(await resposta.json());
   }
 
+  if (utilizador === undefined) return null;
+  if (utilizador === null) return <Entrar aoEntrar={setUtilizador} />;
+
   const visiveis = filtro === "Todas" ? tarefas : tarefas.filter((t) => t.categoria === filtro);
   const porFazer = visiveis.filter((t) => !t.concluida).length;
 
   return (
     <main className="pagina">
+      <div className="conta">
+        <span>{utilizador.email}</span>
+        <button onClick={terminarSessao}>Sair</button>
+      </div>
       <header>
         <h1>Tarefas</h1>
         <p className="resumo">{porFazer} por fazer</p>

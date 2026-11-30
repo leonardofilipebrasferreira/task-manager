@@ -4,13 +4,26 @@ import type { Tarefa } from "./tarefas.js";
 const db = new DatabaseSync("tarefas.db");
 
 db.exec(`
+  CREATE TABLE IF NOT EXISTS utilizadores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    palavra_passe TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS sessoes (
+    token TEXT PRIMARY KEY,
+    utilizador_id INTEGER NOT NULL REFERENCES utilizadores(id),
+    expira TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS tarefas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     titulo TEXT NOT NULL,
     concluida INTEGER NOT NULL DEFAULT 0,
     categoria TEXT NOT NULL DEFAULT 'Pessoal',
-    data TEXT
-  )
+    data TEXT,
+    utilizador_id INTEGER REFERENCES utilizadores(id)
+  );
 `);
 
 // Bases de dados antigas não têm as colunas novas: acrescenta-as uma vez.
@@ -22,10 +35,20 @@ if (!temColuna("categoria")) {
 if (!temColuna("data")) {
   db.exec("ALTER TABLE tarefas ADD COLUMN data TEXT");
 }
+if (!temColuna("utilizador_id")) {
+  db.exec("ALTER TABLE tarefas ADD COLUMN utilizador_id INTEGER REFERENCES utilizadores(id)");
+}
 
-export function lerTodas(): Tarefa[] {
-  const linhas = db.prepare(`SELECT id, titulo, concluida, categoria, data FROM tarefas
-     ORDER BY data IS NULL, data, id`).all();
+// ---------- Tarefas (cada uma pertence a um utilizador) ----------
+
+export function lerTodas(utilizadorId: number): Tarefa[] {
+  const linhas = db
+    .prepare(
+      `SELECT id, titulo, concluida, categoria, data FROM tarefas
+       WHERE utilizador_id = ?
+       ORDER BY data IS NULL, data, id`,
+    )
+    .all(utilizadorId);
   return linhas.map((linha) => ({
     id: Number(linha.id),
     titulo: String(linha.titulo),
@@ -35,18 +58,73 @@ export function lerTodas(): Tarefa[] {
   }));
 }
 
-export function inserir(titulo: string, categoria: string, data: string | null) {
-  db.prepare("INSERT INTO tarefas (titulo, categoria, data) VALUES (?, ?, ?)").run(
-    titulo,
-    categoria,
-    data,
+export function inserir(utilizadorId: number, titulo: string, categoria: string, data: string | null) {
+  db.prepare(
+    "INSERT INTO tarefas (utilizador_id, titulo, categoria, data) VALUES (?, ?, ?, ?)",
+  ).run(utilizadorId, titulo, categoria, data);
+}
+
+export function alternarConcluida(utilizadorId: number, id: number) {
+  db.prepare(
+    "UPDATE tarefas SET concluida = 1 - concluida WHERE id = ? AND utilizador_id = ?",
+  ).run(id, utilizadorId);
+}
+
+export function remover(utilizadorId: number, id: number) {
+  db.prepare("DELETE FROM tarefas WHERE id = ? AND utilizador_id = ?").run(id, utilizadorId);
+}
+
+// As tarefas de antes do login não têm dono: ficam para a primeira conta criada.
+export function darTarefasSemDono(utilizadorId: number) {
+  db.prepare("UPDATE tarefas SET utilizador_id = ? WHERE utilizador_id IS NULL").run(utilizadorId);
+}
+
+// ---------- Utilizadores ----------
+
+export type UtilizadorGuardado = { id: number; email: string; palavraPasse: string };
+
+export function procurarUtilizador(email: string): UtilizadorGuardado | null {
+  const linha = db
+    .prepare("SELECT id, email, palavra_passe FROM utilizadores WHERE email = ?")
+    .get(email);
+  if (!linha) return null;
+  return { id: Number(linha.id), email: String(linha.email), palavraPasse: String(linha.palavra_passe) };
+}
+
+export function inserirUtilizador(email: string, palavraPasse: string): number {
+  const resultado = db
+    .prepare("INSERT INTO utilizadores (email, palavra_passe) VALUES (?, ?)")
+    .run(email, palavraPasse);
+  return Number(resultado.lastInsertRowid);
+}
+
+export function contarUtilizadores(): number {
+  const linha = db.prepare("SELECT COUNT(*) AS total FROM utilizadores").get();
+  return Number(linha?.total ?? 0);
+}
+
+// ---------- Sessões ----------
+
+export function guardarSessao(token: string, utilizadorId: number, expira: string) {
+  db.prepare("INSERT INTO sessoes (token, utilizador_id, expira) VALUES (?, ?, ?)").run(
+    token,
+    utilizadorId,
+    expira,
   );
 }
 
-export function alternarConcluida(id: number) {
-  db.prepare("UPDATE tarefas SET concluida = 1 - concluida WHERE id = ?").run(id);
+export function lerSessao(token: string): { id: number; email: string } | null {
+  const linha = db
+    .prepare(
+      `SELECT utilizadores.id, utilizadores.email FROM sessoes
+       JOIN utilizadores ON utilizadores.id = sessoes.utilizador_id
+       WHERE sessoes.token = ? AND sessoes.expira > ?`,
+    )
+    .get(token, new Date().toISOString());
+  if (!linha) return null;
+  return { id: Number(linha.id), email: String(linha.email) };
 }
 
-export function remover(id: number) {
-  db.prepare("DELETE FROM tarefas WHERE id = ?").run(id);
+export function apagarSessao(token: string) {
+  db.prepare("DELETE FROM sessoes WHERE token = ?").run(token);
 }

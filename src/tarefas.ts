@@ -8,18 +8,25 @@ export type Tarefa = {
   data: string | null; // "2026-12-07", ou null se não tiver data
 };
 
-export function adicionar(titulo: string, categoria = "Pessoal", data: string | null = null) {
-  inserir(titulo, categoria, data);
+// Todas as funções recebem o dono: cada pessoa só mexe nas suas tarefas.
+
+export function adicionar(
+  utilizadorId: number,
+  titulo: string,
+  categoria = "Pessoal",
+  data: string | null = null,
+) {
+  inserir(utilizadorId, titulo, categoria, data);
 }
 
-export function alternar(id: number) {
-  alternarConcluida(id);
+export function alternar(utilizadorId: number, id: number) {
+  alternarConcluida(utilizadorId, id);
 }
 
-export function apagar(id: number) {
-  remover(id);
+export function apagar(utilizadorId: number, id: number) {
+  remover(utilizadorId, id);
 }
 
-export function listar(): Tarefa[] {
-  return lerTodas();
+export function listar(utilizadorId: number): Tarefa[] {
+  return lerTodas(utilizadorId);
 }

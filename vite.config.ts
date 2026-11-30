@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/tarefas": "http://localhost:3000",
+      "/contas": "http://localhost:3000",
     },
   },
 });

@@ -1,7 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import type { Tarefa } from "./tarefas.js";
 
-const db = new DatabaseSync("tarefas.db");
+// Online, o ficheiro pode ficar noutro sítio (DB_FICHEIRO). Nos testes usa-se ":memory:".
+const db = new DatabaseSync(process.env.DB_FICHEIRO ?? "tarefas.db");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS utilizadores (

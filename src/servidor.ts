@@ -145,6 +145,15 @@ app.delete("/tarefas/:id", (req, res) => {
   res.json(listar(dono));
 });
 
-app.listen(3000, () => {
-  console.log("Servidor a correr em http://localhost:3000");
+// ---------- Ecrã (só online) ----------
+// Depois de "npm run build", o ecrã fica na pasta dist e é o próprio servidor que o mostra.
+
+app.use(express.static("dist"));
+app.get("/{*resto}", (req, res) => {
+  res.sendFile("index.html", { root: "dist" });
+});
+
+const PORTA = Number(process.env.PORT ?? 3000);
+app.listen(PORTA, () => {
+  console.log(`Servidor a correr em http://localhost:${PORTA}`);
 });

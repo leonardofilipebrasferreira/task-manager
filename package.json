@@ -8,7 +8,8 @@
     "web": "vite",
     "test": "tsx --test src/testes/*.test.ts",
     "build": "vite build",
-    "start": "NODE_ENV=production tsx src/servidor.ts"
+    "start": "NODE_ENV=production tsx src/servidor.ts",
+    "redefinir": "tsx src/redefinir.ts"
   },
   "keywords": [],
   "author": "",

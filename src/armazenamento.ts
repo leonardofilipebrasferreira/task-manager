@@ -99,6 +99,19 @@ export function inserirUtilizador(email: string, palavraPasse: string): number {
   return Number(resultado.lastInsertRowid);
 }
 
+export function mudarPalavraPasse(email: string, palavraPasse: string): boolean {
+  const resultado = db
+    .prepare("UPDATE utilizadores SET palavra_passe = ? WHERE email = ?")
+    .run(palavraPasse, email);
+  return Number(resultado.changes) > 0;
+}
+
+export function apagarSessoesDe(email: string) {
+  db.prepare(
+    "DELETE FROM sessoes WHERE utilizador_id = (SELECT id FROM utilizadores WHERE email = ?)",
+  ).run(email);
+}
+
 export function contarUtilizadores(): number {
   const linha = db.prepare("SELECT COUNT(*) AS total FROM utilizadores").get();
   return Number(linha?.total ?? 0);

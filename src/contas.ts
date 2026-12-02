@@ -1,11 +1,13 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import {
   apagarSessao,
+  apagarSessoesDe,
   contarUtilizadores,
   darTarefasSemDono,
   guardarSessao,
   inserirUtilizador,
   lerSessao,
+  mudarPalavraPasse,
   procurarUtilizador,
 } from "./armazenamento.js";
 
@@ -64,4 +66,13 @@ export function quemEsta(token: string): Utilizador | null {
 
 export function sair(token: string) {
   apagarSessao(impressao(token));
+}
+
+// Para quem se esqueceu da palavra-passe (usado pelo comando "npm run redefinir").
+// Termina também as sessões abertas dessa conta.
+export function redefinirPalavraPasse(email: string, novaPalavraPasse: string): boolean {
+  email = normalizarEmail(email);
+  const mudou = mudarPalavraPasse(email, protegerPalavraPasse(novaPalavraPasse));
+  if (mudou) apagarSessoesDe(email);
+  return mudou;
 }
